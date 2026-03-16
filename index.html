@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Huy99 Panel</title>
+  <style>
+    :root{
+      --bg1:#070b1c; --bg2:#10183d; --bg3:#1a2459;
+      --glass:rgba(255,255,255,.08); --border:rgba(255,255,255,.14);
+      --text:#eef3ff; --muted:#9dadcf;
+      --c1:#7c5cff; --c2:#20d8ff; --c3:#ff63b8;
+      --ok:#00d18f; --warn:#ffc857; --err:#ff5874;
+      --shadow:0 20px 45px rgba(0,0,0,.35);
+      --r:26px;
+    }
+
+    *{box-sizing:border-box;margin:0;padding:0}
+    html,body{min-height:100%;font-family:Inter,system-ui,sans-serif;color:var(--text)}
+    body{
+      overflow-x:hidden;
+      background:
+        radial-gradient(circle at 15% 20%, rgba(32,216,255,.16), transparent 25%),
+        radial-gradient(circle at 85% 15%, rgba(255,99,184,.14), transparent 25%),
+        radial-gradient(circle at 50% 100%, rgba(124,92,255,.18), transparent 35%),
+        linear-gradient(135deg,var(--bg1),var(--bg2),var(--bg3));
+    }
+
+    body::before,body::after{
+      content:"";position:fixed;border-radius:50%;filter:blur(90px);z-index:0;opacity:.55;pointer-events:none;
+      width:340px;height:340px;animation:float 10s ease-in-out infinite;
+    }
+    body::before{top:5%;left:-80px;background:rgba(124,92,255,.25)}
+    body::after{right:-80px;bottom:5%;background:rgba(32,216,255,.2);animation-delay:-5s}
+    @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-24px)}}
+
+    .particles{position:fixed;inset:0;pointer-events:none;z-index:1;overflow:hidden}
+    .particle{position:absolute;border-radius:50%;background:rgba(255,255,255,.7);animation:rise linear infinite}
+    @keyframes rise{
+      0%{transform:translateY(0);opacity:0}
+      10%{opacity:.6}
+      100%{transform:translateY(-120vh) translateX(25px);opacity:0}
+    }
+
+    .wrap{position:relative;z-index:2;min-height:100vh;display:grid;place-items:center;padding:20px}
+    .glass{
+      background:linear-gradient(180deg, rgba(255,255,255,.11), rgba(255,255,255,.05));
+      border:1px solid var(--border);
+      backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+      box-shadow:var(--shadow);
+    }
+
+    .screen{width:min(1150px,100%);transition:.35s ease}
+    .hidden{opacity:0;transform:translateY(18px) scale(.98);pointer-events:none;visibility:hidden;position:absolute}
+
+    .login{
+      width:min(520px,100%);margin:auto;padding:28px;border-radius:32px;position:relative;overflow:hidden
+    }
+    .login::before{
+      content:"";position:absolute;inset:-120px auto auto -80px;width:240px;height:240px;border-radius:50%;
+      background:radial-gradient(circle, rgba(124,92,255,.45), transparent 70%);filter:blur(10px)
+    }
+    .login::after{
+      content:"";position:absolute;inset:auto -90px -120px auto;width:240px;height:240px;border-radius:50%;
+      background:radial-gradient(circle, rgba(32,216,255,.35), transparent 70%);filter:blur(10px)
+    }
+
+    .badge{display:inline-flex;align-items:center;gap:8px;padding:10px 14px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.1);font-size:12px;color:var(--muted);margin-bottom:18px}
+    .dot{width:8px;height:8px;border-radius:50%;background:linear-gradient(135deg,var(--c2),var(--c1));box-shadow:0 0 12px rgba(32,216,255,.8);animation:blink 1.5s infinite}
+    @keyframes blink{0%,100%{transform:scale(1)}50%{transform:scale(.65);opacity:.5}}
+
+    .title{font-size:46px;font-weight:900;line-height:1;letter-spacing:-1.5px;margin-bottom:12px;background:linear-gradient(90deg,#fff,#c9d7ff,#84f1ff);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+    .sub{color:var(--muted);line-height:1.7;margin-bottom:22px;font-size:14px}
+
+    .showcase{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:20px}
+    .mini{padding:14px;border-radius:18px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);font-size:12px;color:var(--muted)}
+    .mini b{display:block;color:#fff;margin-bottom:6px}
+
+    .field{margin-bottom:16px}
+    .label{display:flex;justify-content:space-between;margin-bottom:10px;color:var(--muted);font-size:13px}
+    .inputBox{position:relative;display:flex;align-items:center;border-radius:18px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.06);overflow:hidden;transition:.25s}
+    .inputBox:focus-within{border-color:rgba(32,216,255,.6);box-shadow:0 0 0 4px rgba(32,216,255,.12)}
+    .icon{width:52px;text-align:center;font-size:20px;color:var(--muted)}
+    input{width:100%;height:56px;border:none;outline:none;background:transparent;color:#fff;font-size:15px;padding-right:50px}
+    .showPass{position:absolute;right:10px;width:38px;height:38px;border:none;border-radius:12px;background:rgba(255,255,255,.08);color:#fff;cursor:pointer}
+
+    .btn{
+      width:100%;height:58px;border:none;border-radius:18px;cursor:pointer;color:#fff;font-weight:800;letter-spacing:.4px;
+      background:linear-gradient(135deg,var(--c1),var(--c2),var(--c3));background-size:200% 200%;
+      box-shadow:0 12px 28px rgba(124,92,255,.35);animation:grad 7s ease infinite;transition:.25s
+    }
+    .btn:hover{transform:translateY(-2px)}
+    @keyframes grad{0%,100%{background-position:0 50%}50%{background-position:100% 50%}}
+
+    .hint{margin-top:12px;color:var(--muted);font-size:12px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+    .hint b{color:#fff}
+
+    .panel{display:grid;grid-template-columns:260px 1fr;border-radius:32px;overflow:hidden;min-height:760px}
+    .side{padding:24px;background:linear-gradient(180deg, rgba(255,255,255,.08), rgba(255,255,255,.04));border-right:1px solid rgba(255,255,255,.08)}
+    .brand{display:flex;align-items:center;gap:14px;padding-bottom:18px;margin-bottom:20px;border-bottom:1px solid rgba(255,255,255,.08)}
+    .logo{width:52px;height:52px;border-radius:18px;display:grid;place-items:center;font-weight:900;background:linear-gradient(135deg,var(--c1),var(--c2));box-shadow:0 10px 25px rgba(32,216,255,.18)}
+    .brand h2{font-size:22px}
+    .brand p{font-size:13px;color:var(--muted)}
+
+    .nav{display:grid;gap:10px}
+    .navItem{padding:14px 16px;border-radius:18px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);color:#e6eeff;transition:.25s}
+    .navItem:hover,.navItem.active{transform:translateX(4px);background:linear-gradient(135deg, rgba(124,92,255,.16), rgba(32,216,255,.1));border-color:rgba(124,92,255,.35)}
+
+    .status{margin-top:20px;padding:16px;border-radius:20px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08)}
+    .statusTop{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+    .online{display:inline-flex;align-items:center;gap:7px;font-size:12px;color:#d5ffe6}
+    .online i{width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 12px rgba(0,209,143,.9);animation:blink 1.6s infinite}
+    .barTrack{height:10px;border-radius:999px;background:rgba(255,255,255,.08);overflow:hidden;margin-bottom:12px}
+    .barRun{width:78%;height:100%;background:linear-gradient(90deg,var(--c1),var(--c2),var(--c3));background-size:200% 200%;animation:grad 6s linear infinite}
+    .smallGrid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+    .smallBox{padding:11px;border-radius:14px;background:rgba(255,255,255,.05);font-size:12px;color:var(--muted)}
+    .smallBox b{display:block;margin-top:5px;color:#fff;font-size:14px}
+
+    .main{padding:22px;display:grid;gap:16px}
+    .hero{padding:22px;border-radius:24px;position:relative;overflow:hidden}
+    .hero::before{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent,rgba(255,255,255,.1),transparent);transform:translateX(-120%);animation:sweep 5s infinite}
+    @keyframes sweep{0%{transform:translateX(-120%)}50%,100%{transform:translateX(130%)}}
+    .heroTag{display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border-radius:999px;background:rgba(255,255,255,.08);font-size:12px;margin-bottom:14px;color:#d6e1ff}
+    .hero h1{font-size:34px;line-height:1.1;letter-spacing:-1px;margin-bottom:10px}
+    .hero p{color:var(--muted);line-height:1.7;font-size:14px}
+
+    .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+    .stat{padding:16px;border-radius:22px;transition:.25s}
+    .stat:hover{transform:translateY(-4px)}
+    .stat b{display:block;font-size:28px;letter-spacing:-1px;margin:10px 0 6px}
+    .stat span{font-size:13px;color:var(--muted);line-height:1.5}
+
+    .grid{display:grid;grid-template-columns:1.35fr .95fr;gap:16px}
+    .card{padding:20px;border-radius:26px;position:relative;overflow:hidden}
+    .head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:16px;flex-wrap:wrap}
+    .head h3{font-size:22px}
+    .head p{font-size:13px;color:var(--muted)}
+    .tools{display:flex;gap:10px;flex-wrap:wrap}
+    .soft{border:none;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.1);padding:10px 14px;border-radius:14px;color:#fff;cursor:pointer}
+
+    .features{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+    .feature{padding:18px;border-radius:22px;background:linear-gradient(180deg, rgba(255,255,255,.08), rgba(255,255,255,.04));border:1px solid rgba(255,255,255,.08);transition:.25s}
+    .feature:hover{transform:translateY(-4px);border-color:rgba(124,92,255,.35)}
+    .feature.active{background:linear-gradient(180deg, rgba(255,255,255,.12), rgba(32,216,255,.05));border-color:rgba(32,216,255,.38);box-shadow:0 0 22px rgba(124,92,255,.16)}
+    .fTop{display:flex;justify-content:space-between;gap:10px;margin-bottom:14px}
+    .fLeft{display:flex;gap:12px;align-items:center}
+    .fIcon{width:50px;height:50px;border-radius:16px;display:grid;place-items:center;background:linear-gradient(135deg, rgba(124,92,255,.22), rgba(32,216,255,.18));font-size:22px}
+    .fName{font-size:18px;font-weight:800;margin-bottom:5px}
+    .fDesc{font-size:13px;color:var(--muted);line-height:1.55}
+
+    .switch{position:relative;width:78px;height:42px;display:inline-block}
+    .switch input{opacity:0;width:0;height:0}
+    .slider{position:absolute;inset:0;border-radius:999px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.12);cursor:pointer;transition:.25s}
+    .slider::before{content:"";position:absolute;left:5px;top:4px;width:32px;height:32px;border-radius:50%;background:linear-gradient(180deg,#fff,#dbe5ff);box-shadow:0 7px 18px rgba(0,0,0,.22);transition:.25s}
+    .slider::after{content:"OFF";position:absolute;right:11px;top:50%;transform:translateY(-50%);font-size:11px;font-weight:800;color:#dce5ff}
+    .switch input:checked + .slider{background:linear-gradient(135deg,var(--c1),var(--c2));border-color:rgba(32,216,255,.5);box-shadow:0 0 0 5px rgba(32,216,255,.1),0 0 18px rgba(32,216,255,.3)}
+    .switch input:checked + .slider::before{transform:translateX(36px)}
+    .switch input:checked + .slider::after{content:"ON";left:14px;right:auto;color:#fff}
+
+    .meta{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+    .metaBox{padding:11px;border-radius:14px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);font-size:12px;color:var(--muted)}
+    .metaBox b{display:block;color:#fff;font-size:14px;margin-top:5px}
+    .fBottom{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap;margin-top:14px}
+    .live{display:inline-flex;align-items:center;gap:8px;font-size:12px;color:var(--muted)}
+    .live i{width:8px;height:8px;border-radius:50%;background:var(--warn);box-shadow:0 0 10px rgba(255,200,87,.9)}
+    .smallBtn{border:none;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.1);padding:9px 12px;border-radius:12px;color:#fff;cursor:pointer}
+
+    .chart{padding:18px;border-radius:22px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);margin-bottom:14px}
+    .bars{height:180px;display:flex;align-items:flex-end;gap:10px;margin-top:14px}
+    .barItem{flex:1;text-align:center;color:var(--muted);font-size:12px}
+    .bar{height:60px;border-radius:18px 18px 8px 8px;background:linear-gradient(180deg,var(--c2),var(--c1),var(--c3));box-shadow:0 12px 20px rgba(32,216,255,.12);animation:barMove 3.4s ease-in-out infinite}
+    .barItem:nth-child(1) .bar{height:72%}
+    .barItem:nth-child(2) .bar{height:48%}
+    .barItem:nth-child(3) .bar{height:85%}
+    .barItem:nth-child(4) .bar{height:63%}
+    .barItem:nth-child(5) .bar{height:90%}
+    .barItem:nth-child(6) .bar{height:55%}
+    @keyframes barMove{0%,100%{filter:brightness(1)}50%{filter:brightness(1.12)}}
+
+    .log{padding:18px;border-radius:22px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08)}
+    .line{padding:12px;border-radius:15px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.07);margin-top:10px;font-size:13px;color:var(--muted)}
+    .line b{display:block;color:#fff;margin-bottom:5px}
+
+    .bottom{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+    .signal,.console{padding:18px;border-radius:24px}
+    .waves{height:120px;display:flex;align-items:flex-end;gap:7px;margin-top:16px}
+    .wave{flex:1;border-radius:999px;background:linear-gradient(180deg,var(--c2),var(--c1));animation:wave 1.5s ease-in-out infinite}
+    .wave:nth-child(2){animation-delay:.1s}.wave:nth-child(3){animation-delay:.2s}.wave:nth-child(4){animation-delay:.3s}.wave:nth-child(5){animation-delay:.4s}.wave:nth-child(6){animation-delay:.5s}.wave:nth-child(7){animation-delay:.6s}.wave:nth-child(8){animation-delay:.7s}.wave:nth-child(9){animation-delay:.8s}.wave:nth-child(10){animation-delay:.9s}
+    @keyframes wave{0%,100%{height:26px;opacity:.55}50%{height:100px;opacity:1}}
+
+    .terminal{margin-top:14px;padding:14px;border-radius:18px;background:#071020;border:1px solid rgba(255,255,255,.08);font-family:ui-monospace,Consolas,monospace;font-size:12px;color:#b8f4ff;line-height:1.7}
+    .dots{display:flex;gap:8px;margin-bottom:10px}.dots i{width:10px;height:10px;border-radius:50%}.dots i:nth-child(1){background:#ff5f57}.dots i:nth-child(2){background:#febc2e}.dots i:nth-child(3){background:#28c840}
+
+    .footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:var(--muted);font-size:12px}
+
+    .toasts{position:fixed;right:20px;bottom:20px;display:grid;gap:10px;z-index:9}
+    .toast{min-width:260px;max-width:340px;padding:14px 16px;border-radius:18px;border:1px solid rgba(255,255,255,.1);backdrop-filter:blur(14px);box-shadow:0 14px 30px rgba(0,0,0,.25);animation:toastIn .35s ease}
+    .toast.info{background:linear-gradient(135deg, rgba(32,216,255,.2), rgba(255,255,255,.08))}
+    .toast.success{background:linear-gradient(135deg, rgba(0,209,143,.22), rgba(255,255,255,.08))}
+    .toast.error{background:linear-gradient(135deg, rgba(255,88,116,.25), rgba(255,255,255,.08))}
+    .toast b{display:block;margin-bottom:4px}.toast p{font-size:12px;color:#e7efff;line-height:1.6}
+    @keyframes toastIn{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+
+    @media (max-width:1100px){.grid,.bottom{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}}
+    @media (max-width:900px){.panel{grid-template-columns:1fr}.side{border-right:none;border-bottom:1px solid rgba(255,255,255,.08)}.features{grid-template-columns:1fr}}
+    @media (max-width:680px){.showcase,.stats,.meta,.smallGrid{grid-template-columns:1fr}.title{font-size:36px}.main,.side,.login{padding:18px}}
+  </style>
+</head>
+<body>
+  <div class="particles" id="particles"></div>
+  <div class="wrap">
+    <section class="screen" id="loginScreen">
+      <div class="login glass">
+        <div class="badge"><span class="dot"></span> Login bảo mật</div>
+        <div class="title">HUY99 PANEL</div>
+        <div class="sub">Bản panel 1 file HTML, giao diện đẹp, nền động, login bằng mật khẩu <b>huy99</b>, sau đó vào dashboard có 4 nút bật/tắt dạng mô phỏng.</div>
+
+        <div class="showcase">
+          <div class="mini"><b>Glass UI</b> Kính mờ, glow, nền gradient.</div>
+          <div class="mini"><b>Animated</b> Particle, shimmer, wave, toast.</div>
+          <div class="mini"><b>Single File</b> HTML + CSS + JS chung 1 file.</div>
+        </div>
+
+        <form id="loginForm">
+          <div class="field">
+            <div class="label"><span>Mật khẩu</span><span>required</span></div>
+            <div class="inputBox">
+              <div class="icon">🔒</div>
+              <input id="passwordInput" type="password" placeholder="Nhập mật khẩu..." />
+              <button class="showPass" type="button" id="showPass">👁</button>
+            </div>
+          </div>
+          <button class="btn" type="submit">ĐĂNG NHẬP</button>
+        </form>
+
+        <div class="hint">
+          <span>Mật khẩu demo: <b>huy99</b></span>
+          <span>Bản rút gọn nhưng vẫn đẹp mắt</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="screen hidden" id="panelScreen">
+      <div class="panel glass">
+        <aside class="side">
+          <div class="brand">
+            <div class="logo">H9</div>
+            <div>
+              <h2>Huy99</h2>
+              <p>Animated Dashboard</p>
+            </div>
+          </div>
+
+          <div class="nav">
+            <div class="navItem active">🎛 Tổng quan</div>
+            <div class="navItem">⚙ Tùy chỉnh</div>
+            <div class="navItem">📈 Hiệu ứng</div>
+            <div class="navItem">🛡 Trạng thái</div>
+          </div>
+
+          <div class="status">
+            <div class="statusTop">
+              <b>Session</b>
+              <div class="online"><i></i>Online</div>
+            </div>
+            <div class="barTrack"><div class="barRun"></div></div>
+            <div class="smallGrid">
+              <div class="smallBox">Version<b>2.9.9</b></div>
+              <div class="smallBox">Theme<b>Neon Glass</b></div>
+              <div class="smallBox">Access<b>Premium</b></div>
+              <div class="smallBox">Owner<b>HUY99</b></div>
+            </div>
+          </div>
+        </aside>
+
+        <main class="main">
+          <div class="hero glass">
+            <div class="heroTag"><span class="dot"></span> Login thành công</div>
+            <h1>Chào mừng vào panel hiệu ứng cao cấp</h1>
+            <p>Dashboard này là giao diện mô phỏng đẹp mắt với thẻ kính mờ, ánh sáng neon, biểu đồ giả lập, sóng tín hiệu và các công tắc bật/tắt mềm mại.</p>
+          </div>
+
+          <div class="stats">
+            <div class="stat glass"><div>🔋 Power</div><b>98%</b><span>Hiệu ứng đang chạy ổn định.</span></div>
+            <div class="stat glass"><div>🧠 Module</div><b>4/4</b><span>Đủ 4 chức năng chính.</span></div>
+            <div class="stat glass"><div>📶 Signal</div><b>ULTRA</b><span>Tín hiệu mô phỏng mức cao.</span></div>
+            <div class="stat glass"><div>🕒 Runtime</div><b id="runtime">00:00</b><span>Thời gian mở dashboard.</span></div>
+          </div>
+
+          <div class="grid">
+            <div class="card glass">
+              <div class="head">
+                <div>
+                  <h3>4 Chức Năng</h3>
+                  <p>Toggle chỉ mang tính giao diện hiển thị.</p>
+                </div>
+                <div class="tools">
+                  <button class="soft" id="enableAll">Bật tất cả</button>
+                  <button class="soft" id="disableAll">Tắt tất cả</button>
+                </div>
+              </div>
+
+              <div class="features" id="features">
+                <div class="feature" data-name="Aimlock">
+                  <div class="fTop">
+                    <div class="fLeft">
+                      <div class="fIcon">🎯</div>
+                      <div>
+                        <div class="fName">Aimlock</div>
+                        <div class="fDesc">Card glow tím xanh, hover nổi khối.</div>
+                      </div>
+                    </div>
+                    <label class="switch"><input class="featureToggle" type="checkbox"><span class="slider"></span></label>
+                  </div>
+                  <div class="meta">
+                    <div class="metaBox">Mode<b>Adaptive</b></div>
+                    <div class="metaBox">Status<b class="stateText">Disabled</b></div>
+                    <div class="metaBox">Theme<b>Neon</b></div>
+                  </div>
+                  <div class="fBottom"><div class="live"><i></i>Trạng thái chờ</div><button class="smallBtn">Chi tiết</button></div>
+                </div>
+
+                <div class="feature" data-name="Nhẹ Tâm">
+                  <div class="fTop">
+                    <div class="fLeft">
+                      <div class="fIcon">🪶</div>
+                      <div>
+                        <div class="fName">Nhẹ Tâm</div>
+                        <div class="fDesc">Thiết kế mềm mại, cảm giác premium.</div>
+                      </div>
+                    </div>
+                    <label class="switch"><input class="featureToggle" type="checkbox"><span class="slider"></span></label>
+                  </div>
+                  <div class="meta">
+                    <div class="metaBox">Preset<b>Soft+</b></div>
+                    <div class="metaBox">Status<b class="stateText">Disabled</b></div>
+                    <div class="metaBox">Tone<b>Calm</b></div>
+                  </div>
+                  <div class="fBottom"><div class="live"><i></i>Đang chờ kích hoạt</div><button class="smallBtn">Chi tiết</button></div>
+                </div>
+
+                <div class="feature" data-name="Fix Rung">
+                  <div class="fTop">
+                    <div class="fLeft">
+                      <div class="fIcon">📡</div>
+                      <div>
+                        <div class="fName">Fix Rung</div>
+                        <div class="fDesc">Hiệu ứng trạng thái nhanh, sáng đẹp.</div>
+                      </div>
+                    </div>
+                    <label class="switch"><input class="featureToggle" type="checkbox"><span class="slider"></span></label>
+                  </div>
+                  <div class="meta">
+                    <div class="metaBox">Level<b>Stable</b></div>
+                    <div class="metaBox">Status<b class="stateText">Disabled</b></div>
+                    <div class="metaBox">Sync<b>Fast</b></div>
+                  </div>
+                  <div class="fBottom"><div class="live"><i></i>Chuẩn bị chạy</div><button class="smallBtn">Chi tiết</button></div>
+                </div>
+
+                <div class="feature" data-name="Aim lock">
+                  <div class="fTop">
+                    <div class="fLeft">
+                      <div class="fIcon">🛰</div>
+                      <div>
+                        <div class="fName">Aim lock</div>
+                        <div class="fDesc">Card sáng nổi và toggle mượt mà.</div>
+                      </div>
+                    </div>
+                    <label class="switch"><input class="featureToggle" type="checkbox"><span class="slider"></span></label>
+                  </div>
+                  <div class="meta">
+                    <div class="metaBox">Visual<b>Sharp</b></div>
+                    <div class="metaBox">Status<b class="stateText">Disabled</b></div>
+                    <div class="metaBox">Profile<b>Pro</b></div>
+                  </div>
+                  <div class="fBottom"><div class="live"><i></i>Đang theo dõi</div><button class="smallBtn">Chi tiết</button></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="card glass">
+              <div class="head"><div><h3>Biểu đồ & Log</h3><p>Trang trí thêm cho panel đỡ đơn giản.</p></div></div>
+              <div class="chart">
+                <div><b>Performance</b></div>
+                <div class="bars">
+                  <div class="barItem"><div class="bar"></div><div>T2</div></div>
+                  <div class="barItem"><div class="bar"></div><div>T3</div></div>
+                  <div class="barItem"><div class="bar"></div><div>T4</div></div>
+                  <div class="barItem"><div class="bar"></div><div>T5</div></div>
+                  <div class="barItem"><div class="bar"></div><div>T6</div></div>
+                  <div class="barItem"><div class="bar"></div><div>T7</div></div>
+                </div>
+              </div>
+
+              <div class="log">
+                <div><b>Timeline</b></div>
+                <div class="line"><b>08:15 • Session Start</b>Đăng nhập xong, giao diện đã được mở.</div>
+                <div class="line"><b>08:16 • Theme Loaded</b>Hiệu ứng nền, glow và particle hoạt động.</div>
+                <div class="line"><b>08:17 • Toggle Ready</b>4 công tắc đã sẵn sàng để bật/tắt.</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="bottom">
+            <div class="signal glass">
+              <div class="head"><div><h3>Tín hiệu trực quan</h3><p>Sóng động giúp panel nhìn sống hơn.</p></div></div>
+              <div class="waves">
+                <div class="wave"></div><div class="wave"></div><div class="wave"></div><div class="wave"></div><div class="wave"></div>
+                <div class="wave"></div><div class="wave"></div><div class="wave"></div><div class="wave"></div><div class="wave"></div>
+              </div>
+            </div>
+
+            <div class="console glass">
+              <div class="head"><div><h3>Console</h3><p>Dòng trạng thái mô phỏng</p></div></div>
+              <div class="terminal">
+                <div class="dots"><i></i><i></i><i></i></div>
+                [OK] Interface initialized<br>
+                [OK] Password verified<br>
+                [OK] Dashboard loaded<br>
+                [READY] Feature toggles active<br>
+                [LIVE] Visual effects running
+              </div>
+            </div>
+          </div>
+
+          <div class="footer">
+            <div>Huy99 Panel • Single HTML File</div>
+            <div>Login mật khẩu: huy99</div>
+          </div>
+        </main>
+      </div>
+    </section>
+  </div>
+
+  <div class="toasts" id="toasts"></div>
+
+  <script>
+    const loginForm = document.getElementById('loginForm');
+    const passwordInput = document.getElementById('passwordInput');
+    const showPass = document.getElementById('showPass');
+    const loginScreen = document.getElementById('loginScreen');
+    const panelScreen = document.getElementById('panelScreen');
+    const toasts = document.getElementById('toasts');
+    const toggles = document.querySelectorAll('.featureToggle');
+    const runtimeEl = document.getElementById('runtime');
+    const particles = document.getElementById('particles');
+
+    let startTime = null;
+
+    function toast(type, title, text){
+      const div = document.createElement('div');
+      div.className = `toast ${type}`;
+      div.innerHTML = `<b>${title}</b><p>${text}</p>`;
+      toasts.appendChild(div);
+      setTimeout(() => {
+        div.style.opacity = '0';
+        div.style.transform = 'translateY(10px)';
+        div.style.transition = '.3s ease';
+        setTimeout(() => div.remove(), 300);
+      }, 2600);
+    }
+
+    function setFeatureState(toggle){
+      const card = toggle.closest('.feature');
+      const txt = card.querySelector('.stateText');
+      const live = card.querySelector('.live i');
+      if(toggle.checked){
+        card.classList.add('active');
+        txt.textContent = 'Enabled';
+        live.style.background = 'var(--ok)';
+        live.style.boxShadow = '0 0 10px rgba(0,209,143,.9)';
+        toast('success', 'Đã bật', `${card.dataset.name} đã được bật.`);
+      }else{
+        card.classList.remove('active');
+        txt.textContent = 'Disabled';
+        live.style.background = 'var(--warn)';
+        live.style.boxShadow = '0 0 10px rgba(255,200,87,.9)';
+        toast('info', 'Đã tắt', `${card.dataset.name} đã được tắt.`);
+      }
+    }
+
+    toggles.forEach(t => t.addEventListener('change', () => setFeatureState(t)));
+
+    document.getElementById('enableAll').addEventListener('click', () => {
+      toggles.forEach(t => { if(!t.checked){ t.checked = true; setFeatureState(t); } });
+    });
+
+    document.getElementById('disableAll').addEventListener('click', () => {
+      toggles.forEach(t => { if(t.checked){ t.checked = false; setFeatureState(t); } });
+    });
+
+    showPass.addEventListener('click', () => {
+      passwordInput.type = passwordInput.type === 'password' ? 'text' : 'password';
+    });
+
+    loginForm.addEventListener('submit', e => {
+      e.preventDefault();
+      if(passwordInput.value.trim() === 'huy99'){
+        loginScreen.classList.add('hidden');
+        panelScreen.classList.remove('hidden');
+        startTime = Date.now();
+        toast('success', 'Login thành công', 'Chào mừng bạn vào panel Huy99.');
+      }else{
+        passwordInput.value = '';
+        toast('error', 'Sai mật khẩu', 'Bạn cần nhập đúng mật khẩu: huy99');
+      }
+    });
+
+    setInterval(() => {
+      if(!startTime) return;
+      const diff = Math.floor((Date.now() - startTime) / 1000);
+      const m = String(Math.floor(diff / 60)).padStart(2, '0');
+      const s = String(diff % 60).padStart(2, '0');
+      runtimeEl.textContent = `${m}:${s}`;
+    }, 1000);
+
+    function makeParticles(){
+      for(let i=0;i<26;i++){
+        const p = document.createElement('span');
+        p.className = 'particle';
+        const size = Math.random() * 5 + 2;
+        p.style.width = size + 'px';
+        p.style.height = size + 'px';
+        p.style.left = Math.random() * 100 + 'vw';
+        p.style.bottom = -(Math.random() * 100) + 'px';
+        p.style.animationDuration = (Math.random() * 10 + 8) + 's';
+        p.style.animationDelay = (Math.random() * 6) + 's';
+        particles.appendChild(p);
+      }
+    }
+    makeParticles();
+  </script>
+</body>
+</html>
